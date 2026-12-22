@@ -221,6 +221,10 @@ compose.desktop.application {
     // Skiko loads its native library, and the Kotlin compiler frees file buffers through
     // sun.misc.Unsafe. Both are fine, but newer JDKs warn about them unless allowed.
     jvmArgs("-Xmx2g", "--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
+    // AWT draws with OpenGL instead of Metal, whose cleanup after a display goes away reads freed
+    // memory and can crash the app. Skiko still draws the slides with Metal. Remove once the
+    // bundled JDK has the fix for JDK-8394537.
+    jvmArgs("-Dsun.java2d.metal=false")
     nativeDistributions {
         targetFormats(TargetFormat.Dmg)
         appResourcesRootDir = layout.buildDirectory.dir("appResources")
